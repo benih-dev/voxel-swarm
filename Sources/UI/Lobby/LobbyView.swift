@@ -55,20 +55,22 @@ struct LobbyView: View {
 
     private var title: some View {
         VStack(spacing: 2) {
-            Text("VOXEL")
-                .font(.system(size: 52, weight: .black, design: .rounded))
-                .foregroundStyle(Theme.accent)
-            Text("SWARM")
-                .font(.system(size: 52, weight: .black, design: .rounded))
-                .foregroundStyle(Theme.hp)
-                .offset(y: -14)
+            VStack(spacing: 2) {
+                Text("VOXEL")
+                    .font(.system(size: 52, weight: .black, design: .rounded))
+                    .foregroundStyle(Theme.accent)
+                Text("SWARM")
+                    .font(.system(size: 52, weight: .black, design: .rounded))
+                    .foregroundStyle(Theme.hp)
+                    .offset(y: -14)
+            }
+            .shadow(color: .white, radius: 0, x: 3, y: 3)
+            .shadow(color: Theme.ink.opacity(0.25), radius: 0, x: 5, y: 5)
             Text("Survive 5 minutes. Beat the Titan.")
                 .font(.system(.subheadline, design: .rounded).weight(.semibold))
                 .foregroundStyle(Theme.ink.opacity(0.7))
                 .offset(y: -10)
         }
-        .shadow(color: .white, radius: 0, x: 3, y: 3)
-        .shadow(color: Theme.ink.opacity(0.25), radius: 0, x: 5, y: 5)
     }
 
     private var characters: some View {
