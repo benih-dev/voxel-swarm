@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  core-tests:
+    name: SwarmCore tests (Linux)
+    runs-on: ubuntu-latest
+    container: swift:5.10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test simulation
+        working-directory: Packages/SwarmCore
+        run: swift test
+
+  ios-build:
+    name: iOS app build
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild build \
+            -project VoxelSwarm.xcodeproj \
+            -scheme VoxelSwarm \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO > build.log 2>&1 \
+            || { grep -E "error:" build.log | sort -u; tail -n 40 build.log; exit 1; }
+      - name: Zip simulator app
+        run: cd build/Build/Products/Debug-iphonesimulator && zip -qr ../../../../VoxelSwarm-simulator.zip VoxelSwarm.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoxelSwarm-simulator-app
+          path: VoxelSwarm-simulator.zip
+      - name: Smoke test in Simulator
+        continue-on-error: true
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/VoxelSwarm.app
+          mkdir -p screenshots
+          xcrun simctl launch "$UDID" dev.benih.voxelswarm
+          sleep 10
+          xcrun simctl io "$UDID" screenshot screenshots/lobby.png
+          xcrun simctl terminate "$UDID" dev.benih.voxelswarm
+          SIMCTL_CHILD_VOXEL_AUTOSTART=1 xcrun simctl launch "$UDID" dev.benih.voxelswarm
+          for s in 6 20 40; do sleep $((s - ${prev:-0})); prev=$s; xcrun simctl io "$UDID" screenshot "screenshots/run-${s}s.png"; done
+          xcrun simctl spawn "$UDID" launchctl list | grep dev.benih.voxelswarm || { echo "App is not running after 40s"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-screenshots
+          path: screenshots
