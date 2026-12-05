@@ -21,6 +21,8 @@ struct HUDView: View {
                         .foregroundStyle(Theme.ink.opacity(0.75))
                 }
                 .frame(width: 76)
+                .padding(.vertical, 4)
+                .background(.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
                 Button(action: session.pause) {
                     Image(systemName: "pause.fill")
                         .font(.title3.weight(.bold))
@@ -69,8 +71,8 @@ struct HUDView: View {
             Spacer()
         }
         .foregroundStyle(Theme.ink)
-        .padding(.horizontal, 14)
-        .padding(.top, 6)
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
         .animation(.spring(duration: 0.3), value: session.banner)
         .animation(.easeInOut, value: session.bossName)
     }

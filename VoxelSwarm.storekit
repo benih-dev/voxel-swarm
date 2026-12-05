@@ -1,0 +1,77 @@
+{
+  "identifier": "5A1F0C3E",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "6740000001",
+      "localizations": [
+        {
+          "description": "Unlock Dash + 3,000 gold.",
+          "displayName": "Starter Pack",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "voxelswarm.starterpack",
+      "referenceName": "Starter Pack",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "6740000002",
+      "localizations": [
+        {
+          "description": "Every run pays out double gold, forever.",
+          "displayName": "Permanent 2x Gold",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "voxelswarm.doublegold",
+      "referenceName": "Permanent 2x Gold",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "6740000003",
+      "localizations": [
+        {
+          "description": "2,000 gold.",
+          "displayName": "Pouch of Gold",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "voxelswarm.gold.small",
+      "referenceName": "Pouch of Gold",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "6740000004",
+      "localizations": [
+        {
+          "description": "12,000 gold.",
+          "displayName": "Vault of Gold",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "voxelswarm.gold.large",
+      "referenceName": "Vault of Gold",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

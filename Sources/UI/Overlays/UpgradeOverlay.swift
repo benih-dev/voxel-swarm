@@ -26,13 +26,15 @@ struct UpgradeOverlay: View {
                         .animation(.spring(duration: 0.35, bounce: 0.4).delay(Double(index) * 0.06), value: appeared)
                 }
 
-                Button(action: session.rerollWithAd) {
-                    Label(session.isShowingAd ? "Playing ad…" : "Reroll (watch ad)", systemImage: "play.rectangle.fill")
+                if session.adsAvailable {
+                    Button(action: session.rerollWithAd) {
+                        Label(session.isShowingAd ? "Playing ad…" : "Reroll (watch ad)", systemImage: "play.rectangle.fill")
+                    }
+                    .buttonStyle(BlockButtonStyle(color: Theme.lavender))
+                    .disabled(!session.rerollAvailable || session.isShowingAd)
+                    .opacity(session.rerollAvailable ? 1 : 0.4)
+                    .padding(.top, 6)
                 }
-                .buttonStyle(BlockButtonStyle(color: Theme.lavender))
-                .disabled(!session.rerollAvailable || session.isShowingAd)
-                .opacity(session.rerollAvailable ? 1 : 0.4)
-                .padding(.top, 6)
             }
             .padding(24)
         }
