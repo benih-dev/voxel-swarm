@@ -8,9 +8,7 @@ struct LobbyView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(red: 0.08, green: 0.1, blue: 0.2), Color(red: 0.15, green: 0.08, blue: 0.22)],
-                           startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
+            Theme.lobbyBackground.ignoresSafeArea()
             ScrollView {
                 VStack(spacing: 18) {
                     header
@@ -25,13 +23,13 @@ struct LobbyView: View {
                     if profile.profile.runsPlayed > 0 {
                         Text("Best: \(formatTime(Int(profile.profile.bestTime)))  •  \(profile.profile.bestKills) kills")
                             .font(.system(.footnote, design: .rounded).weight(.semibold))
-                            .foregroundStyle(.white.opacity(0.6))
+                            .foregroundStyle(Theme.ink.opacity(0.6))
                     }
                 }
                 .padding(20)
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .sheet(isPresented: $showShop) {
             ShopView(store: store).environmentObject(profile)
         }
@@ -50,32 +48,35 @@ struct LobbyView: View {
                     .font(.system(.subheadline, design: .rounded).weight(.heavy))
                     .padding(.horizontal, 14).padding(.vertical, 8)
                     .background(Theme.gold, in: Capsule())
-                    .foregroundStyle(.black)
+                    .foregroundStyle(Theme.ink)
             }
         }
     }
 
     private var title: some View {
         VStack(spacing: 2) {
-            Text("VOXEL")
-                .font(.system(size: 52, weight: .black, design: .rounded))
-                .foregroundStyle(Theme.accent)
-            Text("SWARM")
-                .font(.system(size: 52, weight: .black, design: .rounded))
-                .foregroundStyle(Theme.hp)
-                .offset(y: -14)
+            VStack(spacing: 2) {
+                Text("VOXEL")
+                    .font(.system(size: 52, weight: .black, design: .rounded))
+                    .foregroundStyle(Theme.accent)
+                Text("SWARM")
+                    .font(.system(size: 52, weight: .black, design: .rounded))
+                    .foregroundStyle(Theme.hp)
+                    .offset(y: -14)
+            }
+            .shadow(color: .white, radius: 0, x: 3, y: 3)
+            .shadow(color: Theme.ink.opacity(0.25), radius: 0, x: 5, y: 5)
             Text("Survive 5 minutes. Beat the Titan.")
                 .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(Theme.ink.opacity(0.7))
                 .offset(y: -10)
         }
-        .shadow(color: .black.opacity(0.5), radius: 0, x: 4, y: 4)
     }
 
     private var characters: some View {
         Panel {
             VStack(alignment: .leading, spacing: 12) {
-                Text("CHARACTER").font(.caption.weight(.black)).foregroundStyle(.white.opacity(0.6))
+                Text("CHARACTER").font(.caption.weight(.black)).foregroundStyle(Theme.ink.opacity(0.6))
                 HStack(spacing: 10) {
                     ForEach(CharacterKind.allCases, id: \.self) { character in
                         characterCard(character)
@@ -103,7 +104,7 @@ struct LobbyView: View {
                 Image(systemName: c.startingWeapon.symbolName).font(.caption)
                 if unlocked {
                     Text(c.tagline).font(.system(size: 10, weight: .semibold, design: .rounded))
-                        .multilineTextAlignment(.center).foregroundStyle(.white.opacity(0.65))
+                        .multilineTextAlignment(.center).foregroundStyle(Theme.ink.opacity(0.65))
                         .lineLimit(2).frame(height: 26)
                 } else if let cost = c.unlockCost {
                     GoldLabel(amount: cost).font(.caption.weight(.bold))
@@ -113,7 +114,7 @@ struct LobbyView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
-            .background(selected ? Theme.character(c).opacity(0.25) : Color.white.opacity(0.04),
+            .background(selected ? Theme.character(c).opacity(0.25) : Theme.ink.opacity(0.05),
                         in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? Theme.character(c) : .clear, lineWidth: 2))
         }
@@ -123,7 +124,7 @@ struct LobbyView: View {
     private var metaUpgrades: some View {
         Panel {
             VStack(alignment: .leading, spacing: 10) {
-                Text("PERMANENT UPGRADES").font(.caption.weight(.black)).foregroundStyle(.white.opacity(0.6))
+                Text("PERMANENT UPGRADES").font(.caption.weight(.black)).foregroundStyle(Theme.ink.opacity(0.6))
                 ForEach(MetaUpgradeKind.allCases, id: \.self) { kind in
                     let level = profile.metaLevel(kind)
                     let cost = MetaUpgradeKind.cost(forLevel: level)
@@ -131,12 +132,12 @@ struct LobbyView: View {
                         Image(systemName: kind.symbolName).frame(width: 28).foregroundStyle(Theme.accent)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(kind.displayName).font(.system(.subheadline, design: .rounded).weight(.heavy))
-                            Text(kind.perLevelText).font(.caption).foregroundStyle(.white.opacity(0.6))
+                            Text(kind.perLevelText).font(.caption).foregroundStyle(Theme.ink.opacity(0.6))
                         }
                         Spacer()
                         HStack(spacing: 3) {
                             ForEach(0..<MetaUpgradeKind.maxLevel, id: \.self) { i in
-                                Rectangle().fill(i < level ? Theme.accent : .white.opacity(0.15)).frame(width: 6, height: 14)
+                                Rectangle().fill(i < level ? Theme.accent : Theme.ink.opacity(0.12)).frame(width: 6, height: 14)
                             }
                         }
                         Button { profile.buyMeta(kind) } label: {

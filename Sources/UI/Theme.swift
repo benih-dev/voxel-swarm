@@ -4,12 +4,22 @@ enum Theme {
     static let gold = Color(red: 1, green: 0.8, blue: 0.2)
     static let xp = Color(red: 0.35, green: 1, blue: 0.55)
     static let hp = Color(red: 1, green: 0.3, blue: 0.35)
-    static let panel = Color(red: 0.1, green: 0.11, blue: 0.16)
-    static let accent = Color(red: 0.3, green: 0.75, blue: 1)
+    static let panel = Color.white
+    static let accent = Color(red: 0.2, green: 0.62, blue: 1)
+    static let goldDeep = Color(red: 0.93, green: 0.6, blue: 0.05)
+    static let ink = Color(red: 0.16, green: 0.2, blue: 0.36)
+    static let lavender = Color(red: 0.62, green: 0.48, blue: 1)
+    static let sky = Color(red: 0.62, green: 0.87, blue: 1)
+    /// Light tint behind in-game overlays: dims the action without going dark.
+    static let backdrop = Color(red: 0.55, green: 0.8, blue: 1).opacity(0.55)
+    static let lobbyBackground = LinearGradient(
+        colors: [Color(red: 0.55, green: 0.84, blue: 1), Color(red: 0.8, green: 0.93, blue: 1), Color(red: 1, green: 0.9, blue: 0.72)],
+        startPoint: .top, endPoint: .bottom
+    )
 
     static func rarity(_ r: Rarity) -> Color {
         switch r {
-        case .common: return Color(white: 0.75)
+        case .common: return Color(red: 0.42, green: 0.52, blue: 0.64)
         case .rare: return Color(red: 0.3, green: 0.6, blue: 1)
         case .epic: return Color(red: 0.75, green: 0.4, blue: 1)
         }
@@ -44,7 +54,7 @@ struct GoldLabel: View {
     var body: some View {
         Label("\(amount)", systemImage: "dollarsign.circle.fill")
             .font(.system(.headline, design: .rounded).weight(.bold))
-            .foregroundStyle(Theme.gold)
+            .foregroundStyle(Theme.goldDeep)
             .monospacedDigit()
     }
 }
@@ -54,8 +64,9 @@ struct Panel<Content: View>: View {
     var body: some View {
         content
             .padding(16)
-            .background(Theme.panel.opacity(0.95), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(.white.opacity(0.08), lineWidth: 1))
+            .foregroundStyle(Theme.ink)
+            .background(Theme.panel.opacity(0.92), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .shadow(color: Theme.ink.opacity(0.12), radius: 10, y: 4)
     }
 }
 

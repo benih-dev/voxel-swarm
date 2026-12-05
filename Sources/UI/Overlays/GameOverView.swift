@@ -7,7 +7,7 @@ struct GameOverView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.75).ignoresSafeArea()
+            Theme.backdrop.ignoresSafeArea()
             Panel {
                 VStack(spacing: 18) {
                     Text(victory ? "VICTORY!" : "GAME OVER")
@@ -19,7 +19,7 @@ struct GameOverView: View {
                         stat("Level", "\(session.level)", "sparkle")
                     }
                     VStack(spacing: 4) {
-                        Text("Gold earned").font(.caption.weight(.bold)).foregroundStyle(.white.opacity(0.6))
+                        Text("Gold earned").font(.caption.weight(.bold)).foregroundStyle(Theme.ink.opacity(0.6))
                         GoldLabel(amount: session.goldEarned)
                             .font(.system(size: 30, weight: .black, design: .rounded))
                             .scaleEffect(session.goldDoubled ? 1.15 : 1)
@@ -29,14 +29,14 @@ struct GameOverView: View {
                         Button(action: session.doubleGoldWithAd) {
                             Label(session.isShowingAd ? "Playing ad…" : "Double gold (watch ad)", systemImage: "play.rectangle.fill")
                         }
-                        .buttonStyle(BlockButtonStyle(color: Theme.gold.opacity(0.85)))
+                        .buttonStyle(BlockButtonStyle(color: Theme.goldDeep))
                         .disabled(session.isShowingAd)
                     }
                     Button("Back to lobby", action: onContinue)
                         .buttonStyle(BlockButtonStyle())
                         .disabled(session.isShowingAd)
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.ink)
             }
             .padding(24)
         }
@@ -46,7 +46,7 @@ struct GameOverView: View {
         VStack(spacing: 4) {
             Image(systemName: icon).foregroundStyle(Theme.accent)
             Text(value).font(.system(.title3, design: .rounded).weight(.heavy)).monospacedDigit()
-            Text(title).font(.caption2.weight(.bold)).foregroundStyle(.white.opacity(0.6))
+            Text(title).font(.caption2.weight(.bold)).foregroundStyle(Theme.ink.opacity(0.6))
         }
     }
 }

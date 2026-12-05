@@ -13,8 +13,8 @@ struct JoystickView: View {
                 Color.clear.contentShape(Rectangle())
                 if let origin {
                     Circle()
-                        .fill(.black.opacity(0.25))
-                        .overlay(Circle().stroke(.white.opacity(0.5), lineWidth: 3))
+                        .fill(.white.opacity(0.25))
+                        .overlay(Circle().stroke(.white.opacity(0.8), lineWidth: 3))
                         .frame(width: radius * 2, height: radius * 2)
                         .position(origin)
                     Circle()

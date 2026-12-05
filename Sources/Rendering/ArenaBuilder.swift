@@ -28,9 +28,9 @@ enum ArenaBuilder {
         }
         if let mesh = floor.makeMesh() {
             root.addChild(ModelEntity(mesh: mesh, materials: [
-                VoxelLibrary.lit(UIColor(red: 0.36, green: 0.62, blue: 0.36, alpha: 1)),
-                VoxelLibrary.lit(UIColor(red: 0.31, green: 0.56, blue: 0.32, alpha: 1)),
-                VoxelLibrary.lit(UIColor(red: 0.22, green: 0.3, blue: 0.24, alpha: 1)),
+                VoxelLibrary.lit(UIColor(red: 0.52, green: 0.85, blue: 0.45, alpha: 1)),
+                VoxelLibrary.lit(UIColor(red: 0.45, green: 0.78, blue: 0.4, alpha: 1)),
+                VoxelLibrary.lit(UIColor(red: 0.38, green: 0.66, blue: 0.38, alpha: 1)),
             ]))
         }
 
@@ -62,10 +62,10 @@ enum ArenaBuilder {
         }
         if let mesh = solid.makeMesh() {
             root.addChild(ModelEntity(mesh: mesh, materials: [
-                VoxelLibrary.lit(UIColor(red: 0.5, green: 0.5, blue: 0.55, alpha: 1)),
-                VoxelLibrary.lit(UIColor(red: 0.42, green: 0.42, blue: 0.48, alpha: 1)),
-                VoxelLibrary.lit(UIColor(red: 0.55, green: 0.4, blue: 0.28, alpha: 1)),
-                VoxelLibrary.lit(UIColor(red: 0.48, green: 0.34, blue: 0.24, alpha: 1)),
+                VoxelLibrary.lit(UIColor(red: 1, green: 0.86, blue: 0.55, alpha: 1)),
+                VoxelLibrary.lit(UIColor(red: 0.98, green: 0.76, blue: 0.5, alpha: 1)),
+                VoxelLibrary.lit(UIColor(red: 0.95, green: 0.6, blue: 0.4, alpha: 1)),
+                VoxelLibrary.lit(UIColor(red: 0.88, green: 0.52, blue: 0.36, alpha: 1)),
             ]))
         }
         return root

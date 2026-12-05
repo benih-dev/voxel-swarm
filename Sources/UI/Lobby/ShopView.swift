@@ -23,7 +23,7 @@ struct ShopView: View {
             .navigationTitle("Shop")
             .toolbar { Button("Done") { dismiss() } }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
     }
 
     private func owned(_ product: StoreProduct) -> Bool {
@@ -53,7 +53,7 @@ struct ShopView: View {
                 Button(product.displayPrice) { buy(product) }
                     .buttonStyle(.borderedProminent)
                     .tint(Theme.gold)
-                    .foregroundStyle(.black)
+                    .foregroundStyle(Theme.ink)
                     .disabled(purchasing != nil)
             }
         }

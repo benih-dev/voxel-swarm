@@ -11,7 +11,7 @@ struct GameSceneView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> ARView {
         let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
-        view.environment.background = .color(UIColor(red: 0.53, green: 0.78, blue: 0.95, alpha: 1))
+        view.environment.background = .color(UIColor(red: 0.62, green: 0.87, blue: 1, alpha: 1))
         view.renderOptions.insert(.disableMotionBlur)
         view.renderOptions.insert(.disableDepthOfField)
         view.renderOptions.insert(.disableHDR)

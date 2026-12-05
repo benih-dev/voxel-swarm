@@ -18,16 +18,16 @@ struct HUDView: View {
                     Label("\(session.kills)", systemImage: "scope")
                         .font(.system(.caption, design: .rounded).weight(.bold))
                         .monospacedDigit()
-                        .foregroundStyle(.white.opacity(0.8))
+                        .foregroundStyle(Theme.ink.opacity(0.75))
                 }
                 .frame(width: 76)
                 Button(action: session.pause) {
                     Image(systemName: "pause.fill")
                         .font(.title3.weight(.bold))
                         .frame(width: 44, height: 44)
-                        .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
+                        .background(.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.ink)
             }
 
             HStack(spacing: 6) {
@@ -38,7 +38,7 @@ struct HUDView: View {
                     }
                     .font(.system(.caption2, design: .rounded).weight(.heavy))
                     .padding(.horizontal, 7).padding(.vertical, 4)
-                    .background(.black.opacity(0.35), in: Capsule())
+                    .background(.white.opacity(0.85), in: Capsule())
                 }
                 Spacer()
             }
@@ -48,7 +48,7 @@ struct HUDView: View {
                     Text(name).font(.system(.caption, design: .rounded).weight(.black)).foregroundStyle(Theme.hp)
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(.black.opacity(0.5))
+                            Capsule().fill(.white.opacity(0.7))
                             Capsule().fill(Theme.hp).frame(width: geo.size.width * CGFloat(boss))
                         }
                     }
@@ -68,7 +68,7 @@ struct HUDView: View {
             }
             Spacer()
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .padding(.horizontal, 14)
         .padding(.top, 6)
         .animation(.spring(duration: 0.3), value: session.banner)
@@ -78,7 +78,7 @@ struct HUDView: View {
     private func bar(value: Double, color: Color, label: String, icon: String) -> some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 5).fill(.black.opacity(0.45))
+                RoundedRectangle(cornerRadius: 5).fill(.white.opacity(0.75))
                 RoundedRectangle(cornerRadius: 5).fill(color)
                     .frame(width: max(0, geo.size.width * CGFloat(min(max(value, 0), 1))))
                     .animation(.easeOut(duration: 0.15), value: value)
@@ -88,7 +88,7 @@ struct HUDView: View {
                 }
                 .font(.system(.caption, design: .rounded).weight(.heavy))
                 .padding(.horizontal, 6)
-                .shadow(radius: 1)
+                .foregroundStyle(Theme.ink)
             }
         }
         .frame(height: 20)

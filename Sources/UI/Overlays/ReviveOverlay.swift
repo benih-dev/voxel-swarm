@@ -7,7 +7,7 @@ struct ReviveOverlay: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.7).ignoresSafeArea()
+            Theme.backdrop.ignoresSafeArea()
             Panel {
                 VStack(spacing: 16) {
                     Text("YOU SHATTERED")
@@ -16,19 +16,19 @@ struct ReviveOverlay: View {
                     Text("Watch an ad to revive with 60% HP and a shockwave that clears nearby enemies.")
                         .multilineTextAlignment(.center)
                         .font(.system(.body, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.8))
+                        .foregroundStyle(Theme.ink.opacity(0.8))
                     Text("\(countdown)")
                         .font(.system(size: 54, weight: .black, design: .rounded))
                         .monospacedDigit()
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.ink)
                     Button(action: session.reviveWithAd) {
                         Label(session.isShowingAd ? "Playing ad…" : "Revive", systemImage: "play.rectangle.fill")
                     }
-                    .buttonStyle(BlockButtonStyle(color: Theme.xp.opacity(0.9)))
+                    .buttonStyle(BlockButtonStyle(color: Color(red: 0.25, green: 0.8, blue: 0.4)))
                     .disabled(session.isShowingAd)
                     Button("No thanks", action: session.declineRevive)
                         .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(Theme.ink.opacity(0.6))
                         .disabled(session.isShowingAd)
                 }
             }
