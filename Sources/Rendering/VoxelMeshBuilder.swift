@@ -81,7 +81,7 @@ final class VoxelLibrary {
     let enemyMaterials: [EnemyKind: [RealityKit.Material]]
     let playerMesh: MeshResource
     let playerMaterials: [RealityKit.Material]
-    let blasterMaterial = VoxelLibrary.glow(UIColor(red: 1, green: 0.95, blue: 0.4, alpha: 1))
+    let blasterMaterial = VoxelLibrary.glow(UIColor(red: 1, green: 0.42, blue: 0.0, alpha: 1))
     let mortarMaterial = VoxelLibrary.lit(UIColor(red: 0.55, green: 0.35, blue: 0.2, alpha: 1))
     let orbitalMaterial = VoxelLibrary.glow(UIColor(red: 0.3, green: 0.9, blue: 1, alpha: 1))
     let bossBulletMaterial = VoxelLibrary.glow(UIColor(red: 1, green: 0.2, blue: 0.35, alpha: 1))

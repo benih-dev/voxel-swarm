@@ -152,7 +152,7 @@ final class SwarmRenderer {
             if !entity.isEnabled { entity.isEnabled = true }
             if projectileKinds[i] != p.kind {
                 entity.model?.materials = [p.kind == .blaster ? library.blasterMaterial : library.mortarMaterial]
-                entity.scale = p.kind == .blaster ? [0.22, 0.22, 0.5] : [0.6, 0.6, 0.6]
+                entity.scale = p.kind == .blaster ? [0.38, 0.38, 0.8] : [0.6, 0.6, 0.6]
                 projectileKinds[i] = p.kind
             }
             entity.position = p.position.xz + [0, p.height, 0]
