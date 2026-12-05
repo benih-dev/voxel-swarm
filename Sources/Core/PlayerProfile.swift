@@ -20,6 +20,7 @@ final class ProfileStore: ObservableObject {
 
     private let defaults: UserDefaults
     private static let key = "voxelSwarm.profile.v1"
+    private static let grantedTransactionsKey = "voxelSwarm.grantedTransactions.v1"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -81,7 +82,14 @@ final class ProfileStore: ObservableObject {
         }
     }
 
-    func grant(_ product: StoreProduct) {
+    /// `transactionID` makes a consumable grant idempotent when StoreKit redelivers a transaction
+    /// that was credited but not finished.
+    func grant(_ product: StoreProduct, transactionID: UInt64? = nil) {
+        if let transactionID {
+            var granted = Set(defaults.array(forKey: Self.grantedTransactionsKey) as? [String] ?? [])
+            guard granted.insert(String(transactionID)).inserted else { return }
+            defaults.set(Array(granted), forKey: Self.grantedTransactionsKey)
+        }
         mutate {
             switch product {
             case .starterPack:
