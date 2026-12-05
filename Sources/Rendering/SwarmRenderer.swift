@@ -73,7 +73,7 @@ final class SwarmRenderer {
         shards = pool(SwarmWorld.shardCapacity, mesh: library.cube, material: library.shardMaterials[0])
         shardColors = Array(repeating: 0, count: SwarmWorld.shardCapacity)
         orbitals = pool(6, mesh: library.cube, material: library.orbitalMaterial)
-        blasts = pool(10, mesh: MeshResource.generateCylinder(height: 0.15, radius: 1), material: library.blastMaterial)
+        blasts = pool(10, mesh: MeshResource.generateBox(width: 2, height: 0.15, depth: 2, cornerRadius: 0.05), material: library.blastMaterial)
             .map { (entity: $0, age: Float(1), radius: Float(1)) }
 
         updateCamera(target: .zero, dt: 1, impulse: 0)

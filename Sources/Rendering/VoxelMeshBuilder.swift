@@ -100,7 +100,7 @@ final class VoxelLibrary {
         }
     }
 
-    static func characterColor(_ c: CharacterKind) -> UIColor {
+    nonisolated static func characterColor(_ c: CharacterKind) -> UIColor {
         switch c {
         case .bit: return UIColor(red: 0.25, green: 0.6, blue: 1, alpha: 1)
         case .dash: return UIColor(red: 0.2, green: 0.85, blue: 0.6, alpha: 1)
