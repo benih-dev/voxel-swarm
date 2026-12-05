@@ -87,9 +87,11 @@ enum PurchaseOutcome {
 protocol PurchaseService: AnyObject {
     /// Localized prices of the products the App Store returned; empty while unavailable.
     var displayPrices: [StoreProduct: String] { get }
-    /// Grants transactions that finish outside `purchase` (Ask to Buy, other devices).
-    var onGrant: ((StoreProduct) -> Void)? { get set }
+    /// Starts listening for transactions. Every verified purchase is passed to `grant` before it is
+    /// finished, and every refunded non-consumable to `revoke`.
+    func start(grant: @escaping (StoreProduct) -> Void, revoke: @escaping (StoreProduct) -> Void)
     func loadProducts() async
+    /// A `.purchased` outcome has already been passed to `grant`.
     func purchase(_ product: StoreProduct) async -> PurchaseOutcome
     /// Non-consumables the user owns; `syncWithAppStore` forces a refresh (Restore Purchases).
     func ownedNonConsumables(syncWithAppStore: Bool) async -> [StoreProduct]
@@ -99,20 +101,34 @@ protocol PurchaseService: AnyObject {
 @MainActor
 final class StoreKitPurchaseService: PurchaseService {
     private(set) var displayPrices: [StoreProduct: String] = [:]
-    var onGrant: ((StoreProduct) -> Void)?
+    private var grant: (StoreProduct) -> Void = { _ in }
+    private var revoke: (StoreProduct) -> Void = { _ in }
     private var products: [StoreProduct: Product] = [:]
     private var updatesTask: Task<Void, Never>?
 
-    init() {
+    func start(grant: @escaping (StoreProduct) -> Void, revoke: @escaping (StoreProduct) -> Void) {
+        self.grant = grant
+        self.revoke = revoke
+        guard updatesTask == nil else { return }
+        // Unfinished transactions (Ask to Buy approvals, interrupted purchases) are redelivered
+        // here until they are finished, so nothing is lost before this listener starts.
         updatesTask = Task { [weak self] in
             for await result in Transaction.updates {
                 guard case .verified(let transaction) = result else { continue }
-                if transaction.revocationDate == nil, let product = StoreProduct(rawValue: transaction.productID) {
-                    self?.onGrant?(product)
-                }
-                await transaction.finish()
+                await self?.handle(transaction)
             }
         }
+    }
+
+    private func handle(_ transaction: Transaction) async {
+        if let product = StoreProduct(rawValue: transaction.productID) {
+            if transaction.revocationDate == nil {
+                grant(product)
+            } else {
+                revoke(product)
+            }
+        }
+        await transaction.finish()
     }
 
     func loadProducts() async {
@@ -130,7 +146,7 @@ final class StoreKitPurchaseService: PurchaseService {
         do {
             switch try await item.purchase() {
             case .success(.verified(let transaction)):
-                await transaction.finish()
+                await handle(transaction)
                 return .purchased
             case .success(.unverified):
                 return .failed

@@ -89,7 +89,7 @@ struct ShopView: View {
         busy = true
         Task {
             switch await store.purchase(product) {
-            case .purchased: profile.grant(product)
+            case .purchased: break
             case .pending: alert = "Your purchase is waiting for approval. It will be added once approved."
             case .failed: alert = "The purchase could not be completed. You have not been charged."
             case .cancelled: break

@@ -101,6 +101,13 @@ final class ProfileStore: ObservableObject {
 
     func reset() { mutate { $0 = PlayerProfile() } }
 
+    /// Applies a refund. Gold and characters from a refunded pack may already be spent, so only the
+    /// ongoing 2x gold bonus is removed.
+    func revoke(_ product: StoreProduct) {
+        guard product == .doubleGold else { return }
+        mutate { $0.hasPermanentDoubleGold = false }
+    }
+
     private func mutate(_ change: (inout PlayerProfile) -> Void) {
         change(&profile)
         if let data = try? JSONEncoder().encode(profile) {
