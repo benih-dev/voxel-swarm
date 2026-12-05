@@ -123,6 +123,7 @@ final class GameSession: ObservableObject {
     func rerollWithAd() {
         guard case .levelUp = phase, rerollAvailable else { return }
         runAd(.rerollUpgrades) { [self] in
+            guard case .levelUp = phase, world.pendingLevelUps > 0 else { return }
             rerollAvailable = false
             phase = .levelUp(world.makeUpgradeChoices())
         }
@@ -132,10 +133,11 @@ final class GameSession: ObservableObject {
         guard phase == .revivePrompt else { return }
         runAd(.revive) { [self] in
             reviveUsed = true
+            world.events.reset()
             world.revive()
-            hp = world.player.hp
-            shakeImpulse = 1
             phase = .playing
+            consumeEvents()
+            shakeImpulse = 1
         }
     }
 
