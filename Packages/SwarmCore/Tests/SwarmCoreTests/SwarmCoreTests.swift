@@ -139,6 +139,29 @@ final class SwarmWorldTests: XCTestCase {
         XCTAssertGreaterThan(world.goldEarned, 250)
     }
 
+    func testBossSpawnsIntoFullPoolAndKeepsTracking() {
+        let world = SwarmWorld(config: RunConfig(seed: 5))
+        world.elapsed = SwarmWorld.miniBossTime
+        world.step(dt: 1 / 60, input: .zero)
+        let brute = try! XCTUnwrap(world.activeBossIndex)
+        var filler = world.enemies[brute]
+        filler.kind = .chaser
+        filler.position = Vec2(25, 25)
+        for i in world.enemies.indices where !world.enemies[i].isActive {
+            world.enemies[i] = filler
+            world.activeEnemyCounts[EnemyKind.chaser.rawValue] += 1
+        }
+        XCTAssertFalse(world.enemies.contains { !$0.isActive })
+        world.elapsed = SwarmWorld.finalBossTime
+        world.step(dt: 1 / 60, input: .zero)
+        XCTAssertTrue(world.finalBossSpawned)
+        let titan = try! XCTUnwrap(world.activeBossIndex)
+        XCTAssertEqual(world.enemies[titan].kind, .finalBoss)
+        world.killEnemy(brute)
+        XCTAssertEqual(world.activeBossIndex, titan)
+        XCTAssertNotNil(world.bossHealthFraction)
+    }
+
     func testDeathAndRevive() {
         let world = SwarmWorld(config: RunConfig(seed: 4))
         world.damagePlayer(10_000)

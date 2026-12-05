@@ -326,7 +326,7 @@ final class SwarmWorld {
         spawnGem(at: e.position, value: e.xp)
         VoxelShatterSystem.burst(self, at: e.position, kind: e.kind)
         if e.kind.isBoss {
-            activeBossIndex = nil
+            if activeBossIndex == i { activeBossIndex = nil }
             events.bossDefeated = e.kind
             events.explosions.append(e.position)
             if e.kind == .miniBoss { miniBossKilled = true }
@@ -335,6 +335,18 @@ final class SwarmWorld {
                 events.victory = true
             }
         }
+    }
+
+    /// Frees a pool slot held by a non-boss enemy (no kill credit), so a boss can always spawn.
+    func despawnRegularEnemy() -> Int? {
+        guard let i = enemies.indices.max(by: { a, b in
+            let ea = enemies[a], eb = enemies[b]
+            if ea.kind.isBoss != eb.kind.isBoss { return ea.kind.isBoss }
+            return ea.position.distanceSquared(to: player.position) < eb.position.distanceSquared(to: player.position)
+        }), enemies[i].isActive, !enemies[i].kind.isBoss else { return nil }
+        enemies[i].isActive = false
+        activeEnemyCounts[enemies[i].kind.rawValue] -= 1
+        return i
     }
 
     func spawnGem(at p: Vec2, value: Int) {

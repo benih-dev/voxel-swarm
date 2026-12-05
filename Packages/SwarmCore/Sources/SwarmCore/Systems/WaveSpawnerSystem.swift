@@ -13,12 +13,10 @@ enum WaveSpawnerSystem {
         let t = world.elapsed
 
         if !world.miniBossSpawned, t >= SwarmWorld.miniBossTime {
-            world.miniBossSpawned = true
-            spawn(world, kind: .miniBoss)
+            world.miniBossSpawned = spawn(world, kind: .miniBoss) != nil
         }
         if !world.finalBossSpawned, t >= SwarmWorld.finalBossTime {
-            world.finalBossSpawned = true
-            spawn(world, kind: .finalBoss)
+            world.finalBossSpawned = spawn(world, kind: .finalBoss) != nil
         }
 
         world.spawnAccumulator += dt * spawnRate(at: t, finalBossActive: world.finalBossSpawned)
@@ -54,7 +52,8 @@ enum WaveSpawnerSystem {
     @discardableResult
     static func spawn(_ world: SwarmWorld, kind: EnemyKind, angle fixedAngle: Float? = nil) -> Int? {
         guard world.activeEnemyCounts[kind.rawValue] < kind.cap else { return nil }
-        guard let slot = world.enemies.firstIndex(where: { !$0.isActive }) else { return nil }
+        guard let slot = world.enemies.firstIndex(where: { !$0.isActive })
+            ?? (kind.isBoss ? world.despawnRegularEnemy() : nil) else { return nil }
 
         let a = kind.archetype
         var position = Vec2.zero
