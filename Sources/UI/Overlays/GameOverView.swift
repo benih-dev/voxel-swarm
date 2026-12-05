@@ -25,7 +25,7 @@ struct GameOverView: View {
                             .scaleEffect(session.goldDoubled ? 1.15 : 1)
                             .animation(.spring(duration: 0.4, bounce: 0.5), value: session.goldDoubled)
                     }
-                    if !session.goldDoubled {
+                    if session.adsAvailable && !session.goldDoubled {
                         Button(action: session.doubleGoldWithAd) {
                             Label(session.isShowingAd ? "Playing ad…" : "Double gold (watch ad)", systemImage: "play.rectangle.fill")
                         }

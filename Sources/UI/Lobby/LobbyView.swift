@@ -33,15 +33,17 @@ struct LobbyView: View {
         .sheet(isPresented: $showShop) {
             ShopView(store: store).environmentObject(profile)
         }
+        #if DEBUG
+        .onAppear {
+            // Used by the CI simulator smoke test to screenshot the shop.
+            if ProcessInfo.processInfo.environment["VOXEL_OPEN_SHOP"] == "1" { showShop = true }
+        }
+        #endif
     }
 
     private var header: some View {
         HStack {
             GoldLabel(amount: profile.profile.gold)
-            Label("\(profile.profile.gems)", systemImage: "diamond.fill")
-                .font(.system(.headline, design: .rounded).weight(.bold))
-                .foregroundStyle(Color(red: 0.75, green: 0.45, blue: 1))
-                .monospacedDigit()
             Spacer()
             Button { showShop = true } label: {
                 Label("Shop", systemImage: "cart.fill")

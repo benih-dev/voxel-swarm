@@ -9,6 +9,8 @@ final class SwarmRenderer {
     private let library: VoxelLibrary
     private let camera = PerspectiveCamera()
     private let player: ModelEntity
+    /// Light disc under the player so it stays easy to spot inside a crowded swarm.
+    private let playerMarker: ModelEntity
     private var enemies: [ModelEntity] = []
     private var enemyKinds: [EnemyKind?] = []
     private var enemyFlashing: [Bool] = []
@@ -33,6 +35,13 @@ final class SwarmRenderer {
 
         root.addChild(ArenaBuilder.make())
         root.addChild(player)
+        var markerMaterial = UnlitMaterial(color: .white)
+        markerMaterial.blending = .transparent(opacity: 0.55)
+        playerMarker = ModelEntity(
+            mesh: .generatePlane(width: 1.5, depth: 1.5, cornerRadius: 0.75),
+            materials: [markerMaterial]
+        )
+        root.addChild(playerMarker)
 
         let sun = DirectionalLight()
         sun.light.intensity = 4_500
@@ -101,6 +110,8 @@ final class SwarmRenderer {
         let hop = abs(sin(time * 14)) * 0.12 * p.moveAmount
         player.position = p.position.xz + [0, hop, 0]
         player.orientation = simd_quatf(angle: p.facing, axis: [0, 1, 0])
+        playerMarker.position = p.position.xz + [0, 0.08, 0]
+        playerMarker.isEnabled = !world.isDead
         // Blink while invulnerable.
         player.isEnabled = world.isDead ? false : (p.invulnerability <= 0 || Int(time * 20) % 2 == 0)
     }

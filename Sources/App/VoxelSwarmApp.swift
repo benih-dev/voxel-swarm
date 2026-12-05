@@ -3,8 +3,12 @@ import SwiftUI
 @main
 struct VoxelSwarmApp: App {
     @StateObject private var profile = ProfileStore()
+    #if DEBUG
     private let ads: RewardedAdService = SimulatedAdService()
-    private let store: PurchaseService = SimulatedPurchaseService()
+    #else
+    private let ads: RewardedAdService = UnavailableAdService()
+    #endif
+    private let store: PurchaseService = StoreKitPurchaseService()
 
     var body: some Scene {
         WindowGroup {
@@ -37,12 +41,24 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.25), value: session == nil)
         .task {
+            store.onGrant = { [profile] in profile.grant($0) }
+            for product in await store.ownedNonConsumables(syncWithAppStore: false) {
+                profile.grant(product)
+            }
+        }
+        #if DEBUG
+        .task {
             // Used by the CI simulator smoke test to open straight into a run.
             if ProcessInfo.processInfo.environment["VOXEL_AUTOSTART"] == "1" { startRun() }
         }
+        #endif
     }
 
     private func startRun() {
-        session = GameSession(config: profile.runConfig(), ads: ads)
+        let run = GameSession(config: profile.runConfig(), ads: ads)
+        #if DEBUG
+        run.autopilot = ProcessInfo.processInfo.environment["VOXEL_AUTOPILOT"] == "1"
+        #endif
+        session = run
     }
 }

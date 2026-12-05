@@ -31,6 +31,8 @@ final class GameSession: ObservableObject {
 
     let world: SwarmWorld
     let ads: RewardedAdService
+    /// Debug-only: picks upgrades and leaves the results screen on its own (CI smoke test).
+    var autopilot = false
     /// Joystick vector, written by the HUD and read every frame (not published).
     var input: Vec2 = .zero
 
@@ -52,6 +54,7 @@ final class GameSession: ObservableObject {
     var goldEarned: Int { world.goldEarned * (goldDoubled ? 2 : 1) }
     var elapsed: Double { Double(world.elapsed) }
     var isRunning: Bool { phase == .playing }
+    var adsAvailable: Bool { ads.isAvailable }
 
     // MARK: Frame loop
 
@@ -96,7 +99,7 @@ final class GameSession: ObservableObject {
         if e.victory {
             phase = .finished(victory: true)
         } else if e.playerDied {
-            phase = reviveUsed ? .finished(victory: false) : .revivePrompt
+            phase = (reviveUsed || !ads.isAvailable) ? .finished(victory: false) : .revivePrompt
         } else if world.pendingLevelUps > 0 {
             levelHaptic.notificationOccurred(.success)
             rerollAvailable = true
@@ -121,7 +124,7 @@ final class GameSession: ObservableObject {
     }
 
     func rerollWithAd() {
-        guard case .levelUp = phase, rerollAvailable else { return }
+        guard case .levelUp = phase, rerollAvailable, ads.isAvailable else { return }
         runAd(.rerollUpgrades) { [self] in
             guard case .levelUp = phase, world.pendingLevelUps > 0 else { return }
             rerollAvailable = false
@@ -130,7 +133,7 @@ final class GameSession: ObservableObject {
     }
 
     func reviveWithAd() {
-        guard phase == .revivePrompt else { return }
+        guard phase == .revivePrompt, ads.isAvailable else { return }
         runAd(.revive) { [self] in
             reviveUsed = true
             world.events.reset()
@@ -147,7 +150,7 @@ final class GameSession: ObservableObject {
     }
 
     func doubleGoldWithAd() {
-        guard case .finished = phase, !goldDoubled else { return }
+        guard case .finished = phase, !goldDoubled, ads.isAvailable else { return }
         runAd(.doubleGold) { [self] in goldDoubled = true }
     }
 

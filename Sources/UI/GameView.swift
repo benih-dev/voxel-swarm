@@ -19,7 +19,28 @@ struct GameView: View {
             overlay
         }
         .background(Theme.sky)
+        .persistentSystemOverlays(.hidden)
+        .defersSystemGestures(on: .all)
+        #if DEBUG
+        .task(id: session.phase) { await runAutopilot() }
+        #endif
     }
+
+    #if DEBUG
+    private func runAutopilot() async {
+        guard session.autopilot else { return }
+        try? await Task.sleep(nanoseconds: 3_000_000_000)
+        guard !Task.isCancelled else { return }
+        switch session.phase {
+        case .levelUp(let options):
+            if let first = options.first { session.choose(first) }
+        case .finished:
+            onExit(session.goldEarned)
+        default:
+            break
+        }
+    }
+    #endif
 
     @ViewBuilder
     private var overlay: some View {

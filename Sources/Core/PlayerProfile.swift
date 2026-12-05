@@ -3,7 +3,6 @@ import Foundation
 /// Everything that persists between runs.
 struct PlayerProfile: Codable, Equatable {
     var gold = 0
-    var gems = 0
     var unlockedCharacters: Set<CharacterKind> = [.bit]
     var selectedCharacter: CharacterKind = .bit
     var metaLevels: [MetaUpgradeKind: Int] = [:]
@@ -86,8 +85,9 @@ final class ProfileStore: ObservableObject {
         mutate {
             switch product {
             case .starterPack:
+                guard !$0.hasStarterPack else { return }
                 $0.hasStarterPack = true
-                $0.gems += 500
+                $0.gold += 3_000
                 $0.unlockedCharacters.insert(.dash)
             case .doubleGold:
                 $0.hasPermanentDoubleGold = true
