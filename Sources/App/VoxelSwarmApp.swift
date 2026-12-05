@@ -44,9 +44,12 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.25), value: session == nil)
         .task {
-            store.start(grant: { [profile] in profile.grant($0) }, revoke: { [profile] in profile.revoke($0) })
+            store.start(
+                grant: { [profile] in profile.grant($0, transactionID: $1) },
+                revoke: { [profile] in profile.revoke($0) }
+            )
             let owned = await store.ownedNonConsumables(syncWithAppStore: false)
-            owned.forEach(profile.grant)
+            owned.forEach { profile.grant($0) }
             if !owned.contains(.doubleGold) { profile.revoke(.doubleGold) }
         }
         #if DEBUG

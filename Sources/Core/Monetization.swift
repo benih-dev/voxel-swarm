@@ -89,7 +89,7 @@ protocol PurchaseService: AnyObject {
     var displayPrices: [StoreProduct: String] { get }
     /// Starts listening for transactions. Every verified purchase is passed to `grant` before it is
     /// finished, and every refunded non-consumable to `revoke`.
-    func start(grant: @escaping (StoreProduct) -> Void, revoke: @escaping (StoreProduct) -> Void)
+    func start(grant: @escaping (StoreProduct, _ transactionID: UInt64) -> Void, revoke: @escaping (StoreProduct) -> Void)
     func loadProducts() async
     /// A `.purchased` outcome has already been passed to `grant`.
     func purchase(_ product: StoreProduct) async -> PurchaseOutcome
@@ -101,12 +101,12 @@ protocol PurchaseService: AnyObject {
 @MainActor
 final class StoreKitPurchaseService: PurchaseService {
     private(set) var displayPrices: [StoreProduct: String] = [:]
-    private var grant: (StoreProduct) -> Void = { _ in }
+    private var grant: (StoreProduct, UInt64) -> Void = { _, _ in }
     private var revoke: (StoreProduct) -> Void = { _ in }
     private var products: [StoreProduct: Product] = [:]
     private var updatesTask: Task<Void, Never>?
 
-    func start(grant: @escaping (StoreProduct) -> Void, revoke: @escaping (StoreProduct) -> Void) {
+    func start(grant: @escaping (StoreProduct, _ transactionID: UInt64) -> Void, revoke: @escaping (StoreProduct) -> Void) {
         self.grant = grant
         self.revoke = revoke
         guard updatesTask == nil else { return }
@@ -123,7 +123,7 @@ final class StoreKitPurchaseService: PurchaseService {
     private func handle(_ transaction: Transaction) async {
         if let product = StoreProduct(rawValue: transaction.productID) {
             if transaction.revocationDate == nil {
-                grant(product)
+                grant(product, transaction.id)
             } else {
                 revoke(product)
             }

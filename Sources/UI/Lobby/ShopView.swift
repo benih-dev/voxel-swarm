@@ -103,7 +103,7 @@ struct ShopView: View {
         busy = true
         Task {
             let owned = await store.ownedNonConsumables(syncWithAppStore: true)
-            owned.forEach(profile.grant)
+            owned.forEach { profile.grant($0) }
             alert = owned.isEmpty ? "No previous purchases to restore." : "Purchases restored."
             busy = false
         }
