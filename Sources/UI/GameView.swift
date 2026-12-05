@@ -29,12 +29,15 @@ struct GameView: View {
     #if DEBUG
     private func runAutopilot() async {
         guard session.autopilot else { return }
-        try? await Task.sleep(nanoseconds: 3_000_000_000)
-        guard !Task.isCancelled else { return }
         switch session.phase {
         case .levelUp(let options):
-            if let first = options.first { session.choose(first) }
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            guard !Task.isCancelled, let first = options.first else { return }
+            session.choose(first)
         case .finished:
+            // Long enough for the smoke test to screenshot the results screen.
+            try? await Task.sleep(nanoseconds: 7_000_000_000)
+            guard !Task.isCancelled else { return }
             onExit(session.goldEarned)
         default:
             break

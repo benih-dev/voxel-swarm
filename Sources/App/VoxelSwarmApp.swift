@@ -32,6 +32,9 @@ struct RootView: View {
                 GameView(session: session) { gold in
                     profile.recordRun(gold: gold, elapsed: session.elapsed, kills: session.kills)
                     self.session = nil
+                    #if DEBUG
+                    replayIfAutopilot()
+                    #endif
                 }
                 .transition(.opacity)
             } else {
@@ -53,6 +56,20 @@ struct RootView: View {
         }
         #endif
     }
+
+    #if DEBUG
+    @State private var autopilotRuns = 1
+
+    /// The CI smoke test plays a second run to check that restarting from the lobby works.
+    private func replayIfAutopilot() {
+        guard ProcessInfo.processInfo.environment["VOXEL_AUTOPILOT"] == "1", autopilotRuns < 2 else { return }
+        autopilotRuns += 1
+        Task {
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            startRun()
+        }
+    }
+    #endif
 
     private func startRun() {
         let run = GameSession(config: profile.runConfig(), ads: ads)

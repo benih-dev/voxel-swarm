@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs the Debug simulator build on a small and a large iPhone, screenshots the
-# lobby and shop, then plays one autopilot run through level-ups, game over and back
-# to the lobby. Screenshots land in ./screenshots.
+# lobby and shop, then plays two autopilot runs (level-ups, game over, back to the
+# lobby, restart). Screenshots land in ./screenshots.
 set -uo pipefail
 
 APP=build/Build/Products/Debug-iphonesimulator/VoxelSwarm.app
@@ -18,7 +18,7 @@ found = [d for runtime, ds in devices.items() if "iOS" in runtime for d in ds if
 print(found[-1]["udid"] if found else "")' "$1"
 }
 
-running() { xcrun simctl spawn "$1" launchctl list | grep -q "$BUNDLE"; }
+running() { xcrun simctl spawn "$1" launchctl list | grep -c "$BUNDLE" > /dev/null; }
 
 run_device() {
   local label=$1 udid=$2
@@ -36,8 +36,8 @@ run_device() {
   xcrun simctl terminate "$udid" "$BUNDLE"
 
   SIMCTL_CHILD_VOXEL_AUTOSTART=1 SIMCTL_CHILD_VOXEL_AUTOPILOT=1 xcrun simctl launch "$udid" "$BUNDLE"
-  for t in $(seq 5 5 150); do
-    sleep 5
+  for t in $(seq 3 3 120); do
+    sleep 3
     xcrun simctl io "$udid" screenshot "screenshots/$label-run-$(printf %03d "$t")s.png" > /dev/null 2>&1
     running "$udid" || { echo "$label: app stopped running at ${t}s"; status=1; break; }
   done
