@@ -10,7 +10,7 @@ struct VoxelSwarmApp: App {
         WindowGroup {
             RootView(ads: ads, store: store)
                 .environmentObject(profile)
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(.light)
                 .statusBarHidden()
         }
     }

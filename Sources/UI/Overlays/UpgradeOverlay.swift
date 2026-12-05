@@ -8,14 +8,15 @@ struct UpgradeOverlay: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.6).ignoresSafeArea()
+            Theme.backdrop.ignoresSafeArea()
             VStack(spacing: 14) {
                 Text("LEVEL UP!")
                     .font(.system(size: 38, weight: .black, design: .rounded))
-                    .foregroundStyle(Theme.xp)
+                    .foregroundStyle(.white)
+                    .shadow(color: Color(red: 0.2, green: 0.7, blue: 0.35), radius: 0, x: 3, y: 3)
                 Text("Choose an upgrade")
                     .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(Theme.ink.opacity(0.7))
 
                 ForEach(Array(options.enumerated()), id: \.element.id) { index, option in
                     Button { session.choose(option) } label: { card(option) }
@@ -28,7 +29,7 @@ struct UpgradeOverlay: View {
                 Button(action: session.rerollWithAd) {
                     Label(session.isShowingAd ? "Playing ad…" : "Reroll (watch ad)", systemImage: "play.rectangle.fill")
                 }
-                .buttonStyle(BlockButtonStyle(color: Color(white: 0.3)))
+                .buttonStyle(BlockButtonStyle(color: Theme.lavender))
                 .disabled(!session.rerollAvailable || session.isShowingAd)
                 .opacity(session.rerollAvailable ? 1 : 0.4)
                 .padding(.top, 6)
@@ -57,21 +58,21 @@ struct UpgradeOverlay: View {
                     if option.isNew {
                         Text("NEW").font(.caption2.weight(.black))
                             .padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(Theme.gold, in: Capsule()).foregroundStyle(.black)
+                            .background(Theme.gold, in: Capsule()).foregroundStyle(Theme.ink)
                     } else if option.kind != .heal {
                         Text("LV \(option.nextLevel)").font(.caption.weight(.heavy)).foregroundStyle(color)
                     }
                 }
                 Text(option.detail)
                     .font(.system(.subheadline, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.75))
+                    .foregroundStyle(Theme.ink.opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(option.rarity.displayName.uppercased())
                     .font(.caption2.weight(.black))
                     .foregroundStyle(color)
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.ink)
         .padding(14)
         .background(Theme.panel, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(color, lineWidth: 2))

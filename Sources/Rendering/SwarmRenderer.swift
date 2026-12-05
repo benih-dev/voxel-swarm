@@ -35,7 +35,7 @@ final class SwarmRenderer {
         root.addChild(player)
 
         let sun = DirectionalLight()
-        sun.light.intensity = 3_000
+        sun.light.intensity = 4_500
         sun.shadow = DirectionalLightComponent.Shadow(maximumDistance: 40, depthBias: 2)
         sun.look(at: .zero, from: [8, 20, 10], relativeTo: nil)
         root.addChild(sun)

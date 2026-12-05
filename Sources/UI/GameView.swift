@@ -18,7 +18,7 @@ struct GameView: View {
 
             overlay
         }
-        .background(Color.black)
+        .background(Theme.sky)
     }
 
     @ViewBuilder
