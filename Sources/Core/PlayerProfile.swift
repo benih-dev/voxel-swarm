@@ -11,6 +11,27 @@ struct PlayerProfile: Codable, Equatable {
     var bestTime: Double = 0
     var bestKills = 0
     var runsPlayed = 0
+    /// StoreKit transactions already credited, saved with the gold they granted so a redelivered
+    /// transaction is neither lost nor credited twice.
+    var grantedTransactions: Set<UInt64> = []
+}
+
+extension PlayerProfile {
+    /// Fields missing from older saves keep their defaults.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = PlayerProfile()
+        gold = try c.decodeIfPresent(Int.self, forKey: .gold) ?? d.gold
+        unlockedCharacters = try c.decodeIfPresent(Set<CharacterKind>.self, forKey: .unlockedCharacters) ?? d.unlockedCharacters
+        selectedCharacter = try c.decodeIfPresent(CharacterKind.self, forKey: .selectedCharacter) ?? d.selectedCharacter
+        metaLevels = try c.decodeIfPresent([MetaUpgradeKind: Int].self, forKey: .metaLevels) ?? d.metaLevels
+        hasPermanentDoubleGold = try c.decodeIfPresent(Bool.self, forKey: .hasPermanentDoubleGold) ?? d.hasPermanentDoubleGold
+        hasStarterPack = try c.decodeIfPresent(Bool.self, forKey: .hasStarterPack) ?? d.hasStarterPack
+        bestTime = try c.decodeIfPresent(Double.self, forKey: .bestTime) ?? d.bestTime
+        bestKills = try c.decodeIfPresent(Int.self, forKey: .bestKills) ?? d.bestKills
+        runsPlayed = try c.decodeIfPresent(Int.self, forKey: .runsPlayed) ?? d.runsPlayed
+        grantedTransactions = try c.decodeIfPresent(Set<UInt64>.self, forKey: .grantedTransactions) ?? d.grantedTransactions
+    }
 }
 
 /// Local persistence (UserDefaults JSON). Swap for CloudKit/Firebase later.
@@ -20,7 +41,6 @@ final class ProfileStore: ObservableObject {
 
     private let defaults: UserDefaults
     private static let key = "voxelSwarm.profile.v1"
-    private static let grantedTransactionsKey = "voxelSwarm.grantedTransactions.v1"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -85,12 +105,9 @@ final class ProfileStore: ObservableObject {
     /// `transactionID` makes a consumable grant idempotent when StoreKit redelivers a transaction
     /// that was credited but not finished.
     func grant(_ product: StoreProduct, transactionID: UInt64? = nil) {
-        if let transactionID {
-            var granted = Set(defaults.array(forKey: Self.grantedTransactionsKey) as? [String] ?? [])
-            guard granted.insert(String(transactionID)).inserted else { return }
-            defaults.set(Array(granted), forKey: Self.grantedTransactionsKey)
-        }
+        if let transactionID, profile.grantedTransactions.contains(transactionID) { return }
         mutate {
+            if let transactionID { $0.grantedTransactions.insert(transactionID) }
             switch product {
             case .starterPack:
                 guard !$0.hasStarterPack else { return }
