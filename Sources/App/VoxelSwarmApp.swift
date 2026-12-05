@@ -31,12 +31,18 @@ struct RootView: View {
                 }
                 .transition(.opacity)
             } else {
-                LobbyView(store: store) {
-                    session = GameSession(config: profile.runConfig(), ads: ads)
-                }
-                .transition(.opacity)
+                LobbyView(store: store, onPlay: startRun)
+                    .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.25), value: session == nil)
+        .task {
+            // Used by the CI simulator smoke test to open straight into a run.
+            if ProcessInfo.processInfo.environment["VOXEL_AUTOSTART"] == "1" { startRun() }
+        }
+    }
+
+    private func startRun() {
+        session = GameSession(config: profile.runConfig(), ads: ads)
     }
 }
